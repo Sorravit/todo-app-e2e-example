@@ -97,7 +97,7 @@ function cancelEdit() {
         v-model="newTodo"
         @keyup="onEnter"
       />
-      <button class="btn btn-primary" @click="addTodo" :disabled="!newTodo.trim()">
+      <button class="btn btn-primary" @click="addTodo" :disabled="!newTodo.trim()" data-test="addTodoBtn">
         + Add
       </button>
     </div>
