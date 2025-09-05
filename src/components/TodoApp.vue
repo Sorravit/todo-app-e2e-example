@@ -19,7 +19,6 @@ const filter = ref('all') // all | active | completed
 // editing state
 const editingId = ref(null)
 const editingText = ref('')
-const editInputRef = ref(null)
 
 function addTodo() {
   const title = newTodo.value.trim()
@@ -66,8 +65,13 @@ function startEdit(t) {
   editingId.value = t.id
   editingText.value = t.title
   nextTick(() => {
-    editInputRef.value?.focus()
-    editInputRef.value?.select()
+    const editInput = document.querySelector(`[data-test="todoEditInput-${t.id}"]`)
+    if (editInput && typeof editInput.focus === 'function') {
+      editInput.focus()
+      if (typeof editInput.select === 'function') {
+        editInput.select()
+      }
+    }
   })
 }
 function saveEdit(t) {
@@ -96,52 +100,52 @@ function cancelEdit() {
         placeholder="What needs to be done?"
         v-model="newTodo"
         @keyup="onEnter"
+        data-test="newTodoInput"
       />
       <button class="btn btn-primary" @click="addTodo" :disabled="!newTodo.trim()" data-test="addTodoBtn">
         + Add
       </button>
     </div>
 
-    <div v-if="todos.length" class="toolbar">
-      <span class="items-left">
+    <div v-if="todos.length" class="toolbar" data-test="toolbar">
+      <span class="items-left" data-test="itemsLeft">
         <strong>{{ remainingCount }}</strong> {{ remainingCount === 1 ? 'item' : 'items' }} left
       </span>
-      <div class="filters" role="group" aria-label="Filter todos">
-        <button :class="['btn','btn-chip', { active: filter==='all' }]" @click="filter='all'">All</button>
-        <button :class="['btn','btn-chip', { active: filter==='active' }]" @click="filter='active'">Active</button>
-        <button :class="['btn','btn-chip', { active: filter==='completed' }]" @click="filter='completed'">Completed</button>
+      <div class="filters" role="group" aria-label="Filter todos" data-test="filters">
+        <button :class="['btn','btn-chip', { active: filter==='all' }]" @click="filter='all'" data-test="filterAll">All</button>
+        <button :class="['btn','btn-chip', { active: filter==='active' }]" @click="filter='active'" data-test="filterActive">Active</button>
+        <button :class="['btn','btn-chip', { active: filter==='completed' }]" @click="filter='completed'" data-test="filterCompleted">Completed</button>
       </div>
-      <button class="btn btn-ghost" @click="clearCompleted" :disabled="todos.every(t=>!t.completed)">Clear completed</button>
+      <button class="btn btn-ghost" @click="clearCompleted" :disabled="todos.every(t=>!t.completed)" data-test="clearCompletedBtn">Clear completed</button>
     </div>
 
-    <ul class="list" v-if="filteredTodos.length">
-      <li v-for="t in filteredTodos" :key="t.id" :class="{ done: t.completed }">
+    <ul class="list" v-if="filteredTodos.length" data-test="todoList">
+      <li v-for="t in filteredTodos" :key="t.id" :class="{ done: t.completed }" class="todo-item" :data-test="`todoItem-${t.id}`">
         <label class="todo-row">
-          <input type="checkbox" :checked="t.completed" @change="toggleTodo(t.id)" />
+          <input type="checkbox" :checked="t.completed" @change="toggleTodo(t.id)" :data-test="`todoToggle-${t.id}`" />
 
           <template v-if="editingId === t.id">
             <input
-              ref="editInputRef"
               v-model="editingText"
               class="edit-input"
               @keyup.enter="saveEdit(t)"
               @keyup.esc="cancelEdit()"
-              @blur="saveEdit(t)"
+              :data-test="`todoEditInput-${t.id}`"
             />
           </template>
           <template v-else>
-            <span class="title" @dblclick="startEdit(t)">{{ t.title }}</span>
+            <span class="title" @dblclick="startEdit(t)" :data-test="`todoTitle-${t.id}`">{{ t.title }}</span>
           </template>
         </label>
         <div class="row-actions">
-          <button v-if="editingId !== t.id" class="btn btn-ghost" @click="startEdit(t)" aria-label="Edit">Edit</button>
-          <button v-else class="btn btn-primary" @mousedown.prevent @click="saveEdit(t)">Save</button>
-          <button class="btn btn-danger" @click="deleteTodo(t.id)" aria-label="Delete">Delete</button>
+          <button v-if="editingId !== t.id" class="btn btn-ghost" @click="startEdit(t)" aria-label="Edit" :data-test="`todoEditBtn-${t.id}`">Edit</button>
+          <button v-else class="btn btn-primary" @click="saveEdit(t)" :data-test="`todoSaveBtn-${t.id}`">Save</button>
+          <button class="btn btn-danger" @click="deleteTodo(t.id)" aria-label="Delete" :data-test="`todoDeleteBtn-${t.id}`">Delete</button>
         </div>
       </li>
     </ul>
 
-    <p v-else class="empty">No todos to show.</p>
+    <p v-else class="empty" data-test="emptyState">No todos to show.</p>
   </section>
 </template>
 
